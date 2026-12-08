@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#effaf8">
   <meta name="description" content="A Cloud Computing learning portal with course modules, tools, resources, assignments, and guided labs.">
-  <title>Cloud Computing Learning Portal</title>
+  <title>Cloud Computing Digital Library</title>
   <style>
     :root {
       color-scheme: light;
@@ -23,8 +23,10 @@
     }
 
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body { min-height: 100vh; margin: 0; background: var(--aqua); }
     a { color: var(--teal-dark); }
+    [hidden] { display: none !important; }
     .topbar {
       position: sticky;
       top: 0;
@@ -67,6 +69,17 @@
       text-decoration: none;
     }
     .portal-link:hover { background: var(--teal-soft); }
+    .top-nav { display: flex; align-items: center; justify-content: center; gap: 4px; }
+    .top-nav a {
+      padding: 9px 10px;
+      border-radius: 9px;
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 650;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .top-nav a:hover, .top-nav a:focus-visible { background: var(--teal-soft); color: var(--teal-dark); outline: none; }
     main { width: min(100% - 40px, 1120px); margin: 32px auto 56px; }
     .hero {
       position: relative;
@@ -117,8 +130,34 @@
       text-decoration: none;
     }
     .hero-actions a.secondary { background: rgba(255,255,255,.1); color: white; }
+    .search-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 18px;
+      margin-top: 20px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: rgba(255,255,255,.85);
+    }
+    .search-panel label { display: block; margin-bottom: 8px; color: var(--ink); font-size: .92rem; font-weight: 700; }
+    .search-field { position: relative; }
+    .search-field span { position: absolute; top: 50%; left: 14px; color: var(--muted); transform: translateY(-50%); }
+    .search-field input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px 10px 40px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+    }
+    .search-field input:focus { border-color: var(--teal); outline: 3px solid rgba(22,132,126,.16); }
+    .search-status { margin: 0; color: var(--muted); font-size: .84rem; }
     .section { margin-top: 34px; scroll-margin-top: 100px; }
-    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 15px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 15px; scroll-margin-top: 100px; }
     .section-heading h2 { margin: 0; color: var(--ink); font-size: clamp(1.35rem, 4vw, 1.8rem); letter-spacing: -.03em; }
     .section-heading p { margin: 0; color: var(--muted); font-size: .9rem; }
     .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -159,6 +198,9 @@
     .checklist { display: grid; gap: 11px; margin-top: 14px; }
     .checklist label { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
     .checklist input { margin-top: 4px; accent-color: var(--teal); }
+    details { margin-top: 12px; }
+    details summary { color: var(--teal-dark); cursor: pointer; font-size: .9rem; font-weight: 700; }
+    details p { padding-left: 2px; }
     footer { padding: 24px 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: .8rem; text-align: center; }
     @media (max-width: 780px) {
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -167,9 +209,17 @@
       .topbar-inner { width: min(100% - 28px, 1120px); min-height: 68px; }
       main { width: min(100% - 28px, 1120px); margin-top: 20px; }
       .grid { grid-template-columns: 1fr; }
+      .search-panel { grid-template-columns: 1fr; gap: 10px; padding: 17px; }
       .section-heading { align-items: flex-start; flex-direction: column; }
       .brand small { font-size: .72rem; }
       .portal-link { padding: 9px 10px; font-size: .8rem; }
+    }
+    @media (max-width: 900px) {
+      .top-nav { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
     }
   </style>
 </head>
@@ -178,9 +228,17 @@
     <div class="topbar-inner">
       <a class="brand" href="#overview" aria-label="Cloud Computing home">
         <span class="brand-icon" aria-hidden="true">☁</span>
-        <span><strong>Cloud Computing</strong><small>Learning Portal</small></span>
+        <span><strong>Cloud Computing</strong><small>Digital Library</small></span>
       </a>
-      <a class="portal-link" href="./index.html">Choose Course</a>
+      <nav class="top-nav" aria-label="Cloud library sections">
+        <a href="#topics">Topics</a>
+        <a href="#tools">Tools</a>
+        <a href="#resources">Resources</a>
+        <a href="#assignments">Assignments</a>
+        <a href="#labs">Labs</a>
+        <a href="#interview">Practice</a>
+      </nav>
+      <a class="portal-link" href="./index.html">← Back to Home</a>
     </div>
   </header>
 
@@ -191,53 +249,129 @@
         <h1 id="page-title">Cloud Computing</h1>
         <p>Learn how on-demand computing services power modern applications. Explore cloud foundations, service models, core infrastructure, security, and hands-on practice.</p>
         <div class="hero-actions">
-          <a href="#modules">Explore modules <span aria-hidden="true">&nbsp;↓</span></a>
+          <a href="#topics">Explore topics <span aria-hidden="true">&nbsp;↓</span></a>
           <a class="secondary" href="#labs">Start a guided lab</a>
         </div>
       </div>
     </section>
 
-    <section class="section" id="modules" aria-labelledby="modules-title">
-      <div class="section-heading">
-        <h2 id="modules-title">Study Modules</h2>
-        <p>Build from cloud fundamentals to reliable deployments.</p>
+    <section class="search-panel" aria-label="Search Cloud Computing library">
+      <div>
+        <label for="cloudSearch">Search this Cloud Computing library</label>
+        <div class="search-field">
+          <span aria-hidden="true">⌕</span>
+          <input id="cloudSearch" type="search" placeholder="Search topics, tools, projects, resources, or questions">
+        </div>
+      </div>
+      <p class="search-status" id="cloudSearchStatus" aria-live="polite">Search across all cloud topics and learning materials.</p>
+    </section>
+
+    <section class="section" id="modules" aria-labelledby="topics-title">
+      <div class="section-heading" id="topics">
+        <h2 id="topics-title">Cloud Computing Topics</h2>
+        <p>Explore the foundations, platforms, architecture, and practical applications.</p>
       </div>
       <div class="grid">
         <article class="card">
-          <span class="card-icon" aria-hidden="true">◈</span>
-          <h3>Module 1 · Cloud Foundations</h3>
-          <p>Cloud characteristics, deployment models, regions, availability zones, and shared responsibility.</p>
-          <span class="tag">Foundations</span>
-        </article>
-        <article class="card">
-          <span class="card-icon" aria-hidden="true">▤</span>
-          <h3>Module 2 · Service Models</h3>
-          <p>Compare IaaS, PaaS, SaaS, and serverless computing; choose a model for a given workload.</p>
-          <span class="tag">IaaS · PaaS · SaaS</span>
+          <span class="card-icon" aria-hidden="true">☁</span>
+          <h3>Introduction to Cloud Computing</h3>
+          <p>Understand on-demand network access to shared, configurable computing resources, provisioned with minimal management effort.</p>
+          <ul><li>On-demand self-service and measured usage</li><li>Elasticity, resource pooling, and global access</li><li>Benefits, trade-offs, and shared responsibility</li></ul>
+          <a class="card-link" href="https://www.nist.gov/publications/nist-definition-cloud-computing" target="_blank" rel="noopener noreferrer">NIST cloud definition ↗</a>
         </article>
         <article class="card">
           <span class="card-icon" aria-hidden="true">▦</span>
-          <h3>Module 3 · Compute and Storage</h3>
-          <p>Virtual machines, containers, object and block storage, databases, and content delivery.</p>
-          <span class="tag">Infrastructure</span>
+          <h3>Cloud Computing Architecture</h3>
+          <p>See how client interfaces, services, orchestration, compute, storage, networking, security, and management fit together.</p>
+          <ul><li>Front end and cloud back end</li><li>Virtual resources and control planes</li><li>Availability zones, monitoring, and automation</li></ul>
+          <a class="card-link" href="https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html" target="_blank" rel="noopener noreferrer">Architecture framework ↗</a>
         </article>
         <article class="card">
-          <span class="card-icon" aria-hidden="true">⌘</span>
-          <h3>Module 4 · Networking and Security</h3>
-          <p>Virtual networks, routing, firewalls, identity and access management, encryption, and monitoring.</p>
-          <span class="tag">Secure by design</span>
+          <span class="card-icon" aria-hidden="true">▤</span>
+          <h3>Service Models: IaaS, PaaS, SaaS</h3>
+          <p>Compare service models by control, operational responsibility, and use case.</p>
+          <ul><li><strong>IaaS:</strong> provision virtual compute, networks, and storage</li><li><strong>PaaS:</strong> deploy applications on a managed runtime</li><li><strong>SaaS:</strong> use a complete provider-managed application</li></ul>
+          <span class="tag">Control ↔ convenience</span>
         </article>
         <article class="card">
-          <span class="card-icon" aria-hidden="true">⟳</span>
-          <h3>Module 5 · Scaling and Reliability</h3>
-          <p>Load balancing, autoscaling, fault tolerance, backups, disaster recovery, and service-level objectives.</p>
-          <span class="tag">Resilience</span>
+          <span class="card-icon" aria-hidden="true">◇</span>
+          <h3>Deployment Models</h3>
+          <p>Choose an environment based on ownership, access, compliance, and workload requirements.</p>
+          <ul><li><strong>Public:</strong> shared provider infrastructure</li><li><strong>Private:</strong> dedicated organizational environment</li><li><strong>Hybrid:</strong> integrated private and public cloud</li><li><strong>Community:</strong> shared by organizations with common needs</li></ul>
         </article>
         <article class="card">
           <span class="card-icon" aria-hidden="true">▧</span>
-          <h3>Module 6 · Containers and Automation</h3>
-          <p>Container images, orchestration concepts, infrastructure as code, CI/CD, and deployment workflows.</p>
-          <span class="tag">Cloud native</span>
+          <h3>Virtualization</h3>
+          <p>Learn how abstraction lets physical resources host isolated virtual environments.</p>
+          <ul><li>Hypervisors and virtual machines</li><li>Containers versus virtual machines</li><li>Resource allocation, isolation, and snapshots</li></ul>
+          <a class="card-link" href="https://www.redhat.com/en/topics/virtualization/what-is-virtualization" target="_blank" rel="noopener noreferrer">Virtualization overview ↗</a>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">A</span>
+          <h3>Amazon Web Services (AWS)</h3>
+          <p>Explore AWS global infrastructure and services for compute, storage, databases, networking, identity, and monitoring.</p>
+          <ul><li>EC2, S3, RDS, VPC, and IAM concepts</li><li>Regions, availability zones, and billing basics</li></ul>
+          <a class="card-link" href="https://aws.amazon.com/getting-started/" target="_blank" rel="noopener noreferrer">AWS getting started ↗</a>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">M</span>
+          <h3>Microsoft Azure</h3>
+          <p>Study Azure resource organization and the platform services used to build, deploy, and manage applications.</p>
+          <ul><li>Virtual Machines, Blob Storage, and Azure SQL</li><li>Subscriptions, resource groups, and identity</li></ul>
+          <a class="card-link" href="https://learn.microsoft.com/training/azure/" target="_blank" rel="noopener noreferrer">Azure learning paths ↗</a>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">G</span>
+          <h3>Google Cloud Platform (GCP)</h3>
+          <p>Explore Google Cloud projects, regions, managed services, analytics, networking, and identity.</p>
+          <ul><li>Compute Engine, Cloud Storage, and Cloud SQL</li><li>Projects, IAM, and billing accounts</li></ul>
+          <a class="card-link" href="https://cloud.google.com/docs" target="_blank" rel="noopener noreferrer">Google Cloud documentation ↗</a>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">▣</span>
+          <h3>Cloud Storage</h3>
+          <p>Select storage by access pattern, latency, durability, and cost.</p>
+          <ul><li>Object, block, and file storage</li><li>Lifecycle policies, replication, and backups</li><li>Encryption, access control, and data retention</li></ul>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">◆</span>
+          <h3>Cloud Security</h3>
+          <p>Apply defense in depth and shared-responsibility principles to cloud workloads.</p>
+          <ul><li>Least-privilege identity and access management</li><li>Encryption at rest and in transit</li><li>Network segmentation, logging, and incident response</li></ul>
+          <a class="card-link" href="https://cloud.google.com/security/best-practices" target="_blank" rel="noopener noreferrer">Cloud security best practices ↗</a>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">⌘</span>
+          <h3>Cloud Networking</h3>
+          <p>Connect cloud resources securely and reliably across private networks and the internet.</p>
+          <ul><li>Virtual networks, subnets, and route tables</li><li>DNS, gateways, load balancing, and firewalls</li><li>Private connectivity and network monitoring</li></ul>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">λ</span>
+          <h3>Serverless Computing</h3>
+          <p>Build event-driven applications without managing the underlying server fleet.</p>
+          <ul><li>Functions, triggers, and managed runtimes</li><li>Automatic scaling and pay-per-use billing</li><li>Timeouts, observability, and cold starts</li></ul>
+          <a class="card-link" href="https://aws.amazon.com/serverless/" target="_blank" rel="noopener noreferrer">Serverless overview ↗</a>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">▤</span>
+          <h3>Cloud Databases</h3>
+          <p>Choose managed database services based on data model, consistency, scale, and operational needs.</p>
+          <ul><li>Relational SQL and NoSQL databases</li><li>Managed backups, replication, and failover</li><li>High availability, scaling, and access controls</li></ul>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">⌁</span>
+          <h3>Practical Examples and Projects</h3>
+          <p>Connect course concepts to small, explainable cloud designs.</p>
+          <ul><li>Host a static website with object storage and CDN</li><li>Design a scalable web app with a managed database</li><li>Automate a scheduled task with a serverless function</li></ul>
+          <span class="tag">Projects</span>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">?</span>
+          <h3>Interview Questions and MCQs</h3>
+          <p>Review common concepts and check your understanding with quick multiple-choice questions.</p>
+          <ul><li>Cloud foundations and architecture</li><li>Service and deployment models</li><li>Security, storage, and scaling</li></ul>
+          <a class="card-link" href="#interview">Go to practice questions ↓</a>
         </article>
       </div>
     </section>
@@ -349,7 +483,96 @@
         </article>
       </div>
     </section>
+
+    <section class="section" id="interview" aria-labelledby="interview-title">
+      <div class="section-heading">
+        <h2 id="interview-title">Interview Questions and MCQs</h2>
+        <p>Expand a question to review an example answer.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <h3>Interview question · Shared responsibility</h3>
+          <p>How does the shared responsibility model work?</p>
+          <details>
+            <summary>Show a sample answer</summary>
+            <p>The provider secures the underlying cloud infrastructure. The customer remains responsible for areas such as identities, data, configurations, and application security. The exact boundary varies by service model and service.</p>
+          </details>
+        </article>
+        <article class="card">
+          <h3>Interview question · Service models</h3>
+          <p>How do IaaS, PaaS, and SaaS differ?</p>
+          <details>
+            <summary>Show a sample answer</summary>
+            <p>IaaS provides configurable infrastructure, PaaS provides a managed platform to build and deploy applications, and SaaS provides a complete application. As the service becomes more managed, the customer manages fewer underlying components.</p>
+          </details>
+        </article>
+        <article class="card">
+          <h3>Interview question · High availability</h3>
+          <p>What would you consider when designing a highly available web application?</p>
+          <details>
+            <summary>Show a sample answer</summary>
+            <p>Use redundant components across failure zones, health checks and load balancing, automated recovery, tested backups, appropriate monitoring, and clear recovery objectives. Avoid single points of failure and validate the design with failure testing.</p>
+          </details>
+        </article>
+        <article class="card">
+          <h3>MCQ · Service model</h3>
+          <p>Which model typically provides a managed runtime for deploying your application?</p>
+          <details>
+            <summary>Reveal the answer</summary>
+            <p><strong>PaaS.</strong> The provider manages more of the platform while you focus on application code and data.</p>
+          </details>
+        </article>
+        <article class="card">
+          <h3>MCQ · Object storage</h3>
+          <p>Which storage type is generally suited to images, backups, and other unstructured objects?</p>
+          <details>
+            <summary>Reveal the answer</summary>
+            <p><strong>Object storage.</strong> Objects are stored with metadata and identifiers in a scalable object namespace.</p>
+          </details>
+        </article>
+        <article class="card">
+          <h3>MCQ · Least privilege</h3>
+          <p>What is the safest default when granting an application access to cloud resources?</p>
+          <details>
+            <summary>Reveal the answer</summary>
+            <p><strong>Grant only the permissions required for its task.</strong> Use scoped identities, review access, and rotate or remove credentials that are no longer needed.</p>
+          </details>
+        </article>
+      </div>
+    </section>
   </main>
   <footer>Cloud Computing Learning Portal</footer>
+  <script>
+    const cloudSearch = document.getElementById('cloudSearch');
+    const cloudSearchStatus = document.getElementById('cloudSearchStatus');
+    const cloudCards = Array.from(document.querySelectorAll('main .section .card'));
+    const cloudSections = Array.from(document.querySelectorAll('main .section'));
+
+    function filterCloudLibrary() {
+      const query = cloudSearch.value.trim().toLocaleLowerCase();
+      let matches = 0;
+
+      cloudCards.forEach(card => {
+        const isMatch = !query || card.textContent.toLocaleLowerCase().includes(query);
+        card.hidden = !isMatch;
+        if (isMatch) matches++;
+      });
+
+      cloudSections.forEach(section => {
+        const hasMatch = section.querySelector('.card:not([hidden])') !== null;
+        section.hidden = Boolean(query) && !hasMatch;
+      });
+
+      if (!query) {
+        cloudSearchStatus.textContent = 'Search across all cloud topics and learning materials.';
+      } else if (matches) {
+        cloudSearchStatus.textContent = `${matches} matching item${matches === 1 ? '' : 's'} found.`;
+      } else {
+        cloudSearchStatus.textContent = `No cloud materials match “${cloudSearch.value.trim()}”.`;
+      }
+    }
+
+    cloudSearch.addEventListener('input', filterCloudLibrary);
+  </script>
 </body>
 </html>
