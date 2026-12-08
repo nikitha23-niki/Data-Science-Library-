@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#effaf8">
+  <meta name="description" content="A Cloud Computing learning portal with course modules, tools, resources, assignments, and guided labs.">
+  <title>Cloud Computing Learning Portal</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #334b49;
+      background: #effaf8;
+      --aqua: #effaf8;
+      --aqua-deep: #dff2ef;
+      --teal-soft: #d8f2ef;
+      --teal: #16847e;
+      --teal-dark: #11615d;
+      --ink: #244744;
+      --muted: #657d7a;
+      --border: #cfe5e1;
+    }
+
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; background: var(--aqua); }
+    a { color: var(--teal-dark); }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      border-bottom: 1px solid var(--border);
+      background: rgba(239, 250, 248, .95);
+      backdrop-filter: blur(12px);
+    }
+    .topbar-inner {
+      display: flex;
+      width: min(100% - 40px, 1120px);
+      min-height: 76px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin: auto;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
+    .brand-icon {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border: 1px solid #b9ded8;
+      border-radius: 14px;
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      font-size: 1.35rem;
+    }
+    .brand strong { display: block; font-size: 1rem; }
+    .brand small { display: block; margin-top: 3px; color: var(--muted); font-size: .78rem; }
+    .portal-link {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #fff;
+      color: var(--teal-dark);
+      font-size: .88rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .portal-link:hover { background: var(--teal-soft); }
+    main { width: min(100% - 40px, 1120px); margin: 32px auto 56px; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(28px, 6vw, 56px);
+      border-radius: 24px;
+      background: linear-gradient(115deg, #176e69, #24847d 60%, #24545a);
+      box-shadow: 0 18px 44px rgba(36, 71, 68, .16);
+      color: white;
+    }
+    .hero::after {
+      position: absolute;
+      right: -25px;
+      bottom: -96px;
+      color: rgba(255, 255, 255, .08);
+      content: "☁";
+      font-size: 19rem;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 700px; }
+    .eyebrow {
+      display: inline-block;
+      padding: 6px 11px;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 999px;
+      background: rgba(255,255,255,.12);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 18px 0 0; font-size: clamp(2.2rem, 7vw, 4rem); letter-spacing: -.05em; line-height: 1.04; }
+    .hero p { max-width: 640px; margin: 16px 0 0; color: #e4f6f3; font-size: 1.04rem; line-height: 1.7; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+    .hero-actions a {
+      display: inline-flex;
+      min-height: 45px;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 16px;
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 12px;
+      background: white;
+      color: var(--teal-dark);
+      font-size: .9rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .hero-actions a.secondary { background: rgba(255,255,255,.1); color: white; }
+    .section { margin-top: 34px; scroll-margin-top: 100px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 15px; }
+    .section-heading h2 { margin: 0; color: var(--ink); font-size: clamp(1.35rem, 4vw, 1.8rem); letter-spacing: -.03em; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .card {
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: rgba(255,255,255,.83);
+      box-shadow: 0 8px 22px rgba(36,71,68,.045);
+    }
+    .card-icon {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 13px;
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      font-size: 1.1rem;
+    }
+    .card h3 { margin: 14px 0 0; color: var(--ink); font-size: 1.05rem; }
+    .card p, .card li { color: var(--muted); font-size: .9rem; line-height: 1.6; }
+    .card p { margin: 8px 0 0; }
+    .card ul { margin: 10px 0 0; padding-left: 19px; }
+    .card li + li { margin-top: 4px; }
+    .card-link { display: inline-block; margin-top: 13px; font-size: .88rem; font-weight: 700; text-decoration: none; }
+    .card-link:hover { text-decoration: underline; }
+    .tag {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--aqua-deep);
+      color: var(--teal-dark);
+      font-size: .73rem;
+      font-weight: 700;
+    }
+    .checklist { display: grid; gap: 11px; margin-top: 14px; }
+    .checklist label { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+    .checklist input { margin-top: 4px; accent-color: var(--teal); }
+    footer { padding: 24px 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: .8rem; text-align: center; }
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 540px) {
+      .topbar-inner { width: min(100% - 28px, 1120px); min-height: 68px; }
+      main { width: min(100% - 28px, 1120px); margin-top: 20px; }
+      .grid { grid-template-columns: 1fr; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+      .brand small { font-size: .72rem; }
+      .portal-link { padding: 9px 10px; font-size: .8rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#overview" aria-label="Cloud Computing home">
+        <span class="brand-icon" aria-hidden="true">☁</span>
+        <span><strong>Cloud Computing</strong><small>Learning Portal</small></span>
+      </a>
+      <a class="portal-link" href="./index.html">Choose Course</a>
+    </div>
+  </header>
+
+  <main id="overview">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-content">
+        <span class="eyebrow">Course learning space</span>
+        <h1 id="page-title">Cloud Computing</h1>
+        <p>Learn how on-demand computing services power modern applications. Explore cloud foundations, service models, core infrastructure, security, and hands-on practice.</p>
+        <div class="hero-actions">
+          <a href="#modules">Explore modules <span aria-hidden="true">&nbsp;↓</span></a>
+          <a class="secondary" href="#labs">Start a guided lab</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="modules" aria-labelledby="modules-title">
+      <div class="section-heading">
+        <h2 id="modules-title">Study Modules</h2>
+        <p>Build from cloud fundamentals to reliable deployments.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">◈</span>
+          <h3>Module 1 · Cloud Foundations</h3>
+          <p>Cloud characteristics, deployment models, regions, availability zones, and shared responsibility.</p>
+          <span class="tag">Foundations</span>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">▤</span>
+          <h3>Module 2 · Service Models</h3>
+          <p>Compare IaaS, PaaS, SaaS, and serverless computing; choose a model for a given workload.</p>
+          <span class="tag">IaaS · PaaS · SaaS</span>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">▦</span>
+          <h3>Module 3 · Compute and Storage</h3>
+          <p>Virtual machines, containers, object and block storage, databases, and content delivery.</p>
+          <span class="tag">Infrastructure</span>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">⌘</span>
+          <h3>Module 4 · Networking and Security</h3>
+          <p>Virtual networks, routing, firewalls, identity and access management, encryption, and monitoring.</p>
+          <span class="tag">Secure by design</span>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">⟳</span>
+          <h3>Module 5 · Scaling and Reliability</h3>
+          <p>Load balancing, autoscaling, fault tolerance, backups, disaster recovery, and service-level objectives.</p>
+          <span class="tag">Resilience</span>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">▧</span>
+          <h3>Module 6 · Containers and Automation</h3>
+          <p>Container images, orchestration concepts, infrastructure as code, CI/CD, and deployment workflows.</p>
+          <span class="tag">Cloud native</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="tools" aria-labelledby="tools-title">
+      <div class="section-heading">
+        <h2 id="tools-title">Cloud Tools Directory</h2>
+        <p>Official learning and documentation links.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">A</span>
+          <h3>Amazon Web Services</h3>
+          <p>Explore cloud services, architecture guidance, and self-paced cloud training.</p>
+          <a class="card-link" href="https://aws.amazon.com/getting-started/" target="_blank" rel="noopener noreferrer">AWS getting started ↗</a>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">M</span>
+          <h3>Microsoft Azure</h3>
+          <p>Follow guided modules on cloud concepts, architecture, and Azure services.</p>
+          <a class="card-link" href="https://learn.microsoft.com/training/azure/" target="_blank" rel="noopener noreferrer">Azure training ↗</a>
+        </article>
+        <article class="card">
+          <span class="card-icon" aria-hidden="true">G</span>
+          <h3>Google Cloud</h3>
+          <p>Learn core concepts and find tutorials for Google Cloud products.</p>
+          <a class="card-link" href="https://cloud.google.com/docs" target="_blank" rel="noopener noreferrer">Google Cloud docs ↗</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="resources" aria-labelledby="resources-title">
+      <div class="section-heading">
+        <h2 id="resources-title">Resources Library</h2>
+        <p>Reference material for study and project work.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <h3>Cloud architecture</h3>
+          <p>Use architecture frameworks to review reliability, security, performance, cost, and operational practices.</p>
+          <a class="card-link" href="https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html" target="_blank" rel="noopener noreferrer">AWS Well-Architected Framework ↗</a>
+        </article>
+        <article class="card">
+          <h3>Containers</h3>
+          <p>Read the official Docker guides to understand images, containers, networking, and persistent data.</p>
+          <a class="card-link" href="https://docs.docker.com/get-started/" target="_blank" rel="noopener noreferrer">Docker getting started ↗</a>
+        </article>
+        <article class="card">
+          <h3>Infrastructure as code</h3>
+          <p>Learn how declarative configuration can describe and reproduce cloud infrastructure.</p>
+          <a class="card-link" href="https://developer.hashicorp.com/terraform/tutorials" target="_blank" rel="noopener noreferrer">Terraform tutorials ↗</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="assignments" aria-labelledby="assignments-title">
+      <div class="section-heading">
+        <h2 id="assignments-title">Assignments</h2>
+        <p>Apply the module concepts to practical scenarios.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <h3>Assignment 1 · Choose a service model</h3>
+          <p>Compare IaaS, PaaS, and SaaS for a small campus event-registration system. Explain your choice, trade-offs, and shared responsibilities.</p>
+        </article>
+        <article class="card">
+          <h3>Assignment 2 · Design for availability</h3>
+          <p>Draw a high-level, multi-zone web application architecture. Identify failure points, backup strategy, and recovery objectives.</p>
+        </article>
+        <article class="card">
+          <h3>Assignment 3 · Estimate and secure</h3>
+          <p>Propose a least-privilege access plan and a monthly cost-estimation checklist for a small web workload.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="labs" aria-labelledby="labs-title">
+      <div class="section-heading">
+        <h2 id="labs-title">Guided Labs</h2>
+        <p>Practice the workflow; use a provider sandbox or free-tier account where available.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <h3>Lab 1 · Map a cloud architecture</h3>
+          <p>Plan the components of a resilient web application before deployment.</p>
+          <div class="checklist">
+            <label><input type="checkbox"> Identify the users, workload, and availability needs.</label>
+            <label><input type="checkbox"> Select compute, storage, and network components.</label>
+            <label><input type="checkbox"> Mark security boundaries, backups, and monitoring.</label>
+          </div>
+        </article>
+        <article class="card">
+          <h3>Lab 2 · Explore identity and access</h3>
+          <p>In a safe learning environment, create a read-only role and review its permissions.</p>
+          <div class="checklist">
+            <label><input type="checkbox"> Start with a provider training sandbox.</label>
+            <label><input type="checkbox"> Grant only the actions needed for the task.</label>
+            <label><input type="checkbox"> Review access logs and remove test resources.</label>
+          </div>
+        </article>
+        <article class="card">
+          <h3>Lab 3 · Deploy a container</h3>
+          <p>Build a simple container locally, document its configuration, and outline a cloud deployment.</p>
+          <div class="checklist">
+            <label><input type="checkbox"> Create a minimal container image.</label>
+            <label><input type="checkbox"> Run it locally and check its exposed port.</label>
+            <label><input type="checkbox"> Describe health checks, scaling, and cleanup.</label>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer>Cloud Computing Learning Portal</footer>
+</body>
+</html>
