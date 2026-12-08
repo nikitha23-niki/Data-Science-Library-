@@ -248,6 +248,7 @@
 
         <!-- Mobile Navigation Drawer -->
         <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-1">
+            <a href="./index.html" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-600"><i class="fa-solid fa-arrow-left mr-2"></i>Back to Main Dashboard</a>
             <button onclick="switchTab('home'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Home</button>
             <button onclick="switchTab('modules'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Modules</button>
             <button onclick="switchTab('tools'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">DS Tools</button>
@@ -260,6 +261,11 @@
 
     <!-- Main Content Container -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-5 flex justify-end">
+            <a href="./index.html" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50" aria-label="Back to the main learning dashboard">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Main Dashboard
+            </a>
+        </div>
 
         <!-- 1. HOME TAB -->
         <div id="tab-home" class="tab-content active space-y-8">
@@ -283,6 +289,20 @@
                     </div>
                 </div>
             </div>
+
+            <section class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200" aria-labelledby="dataScienceSearchTitle">
+                <div class="max-w-3xl">
+                    <h3 id="dataScienceSearchTitle" class="text-xl font-bold text-slate-800">Search the Data Science Library</h3>
+                    <p class="text-slate-500 text-sm mt-2">Find modules, tools, resources, and assignments.</p>
+                    <label class="sr-only" for="dataScienceSearch">Search Data Science materials</label>
+                    <div class="relative mt-4">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
+                        <input id="dataScienceSearch" type="search" oninput="searchDataScienceLibrary()" placeholder="Try “Module 2”, “Pandas”, or “assignment”" class="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-300">
+                    </div>
+                </div>
+                <p id="dataScienceSearchStatus" class="mt-4 text-sm text-slate-500" aria-live="polite">Search across your saved learning materials.</p>
+                <div id="dataScienceSearchResults" class="hidden mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </section>
 
             <!-- Quick Navigation Grid -->
             <div>
@@ -1059,6 +1079,126 @@ print(df.describe())"></textarea>
                 activeBtn.classList.add('text-indigo-600', 'bg-indigo-50');
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function searchDataScienceLibrary() {
+            const input = document.getElementById('dataScienceSearch');
+            const resultsContainer = document.getElementById('dataScienceSearchResults');
+            const status = document.getElementById('dataScienceSearchStatus');
+            const query = input.value.trim().toLocaleLowerCase();
+            resultsContainer.replaceChildren();
+
+            if (!query) {
+                resultsContainer.classList.add('hidden');
+                status.textContent = 'Search across your saved learning materials.';
+                return;
+            }
+
+            const records = [];
+            const addRecords = (items, type, tabId, getText) => {
+                if (!Array.isArray(items)) return;
+                items.forEach(item => records.push({
+                    title: String(item.title || type),
+                    text: `${getText(item)} ${item.link || ''}`,
+                    type,
+                    tabId,
+                    link: item.link || ''
+                }));
+            };
+
+            addRecords(
+                JSON.parse(localStorage.getItem('mbu_ds_modules') || '[]'),
+                'Module',
+                'modules',
+                item => item.desc || ''
+            );
+            addRecords(
+                JSON.parse(localStorage.getItem('mbu_ds_resources') || '[]'),
+                'Resource',
+                'resources',
+                item => `${item.category || ''} ${item.link || ''}`
+            );
+            Object.entries(moduleResources).forEach(([moduleId, items]) => {
+                items.forEach(item => records.push({
+                    title: item.title,
+                    text: `Module ${moduleId} ${item.link || ''}`,
+                    type: 'Module Resource',
+                    tabId: 'modules',
+                    link: item.link || ''
+                }));
+            });
+            addRecords(
+                JSON.parse(localStorage.getItem('mbu_ds_assignments') || '[]'),
+                'Assignment',
+                'assignments',
+                item => `${item.description || ''} ${item.dueDate || ''}`
+            );
+            addRecords(
+                JSON.parse(localStorage.getItem('mbu_ds_experiments') || '[]'),
+                'Lab Experiment',
+                'lab',
+                item => item.code || ''
+            );
+
+            document.querySelectorAll('#tab-tools .grid > div').forEach(card => {
+                const title = card.querySelector('h3')?.textContent?.trim();
+                if (title) records.push({
+                    title,
+                    text: card.textContent.trim(),
+                    type: 'Tool',
+                    tabId: 'tools',
+                    link: ''
+                });
+            });
+
+            const matches = records.filter(record =>
+                `${record.title} ${record.text}`.toLocaleLowerCase().includes(query)
+            );
+            resultsContainer.classList.remove('hidden');
+
+            if (!matches.length) {
+                status.textContent = `No Data Science materials match “${input.value.trim()}”.`;
+                return;
+            }
+
+            status.textContent = `${matches.length} result${matches.length === 1 ? '' : 's'} found.`;
+            matches.slice(0, 20).forEach(record => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-indigo-300 hover:bg-indigo-50';
+
+                const title = document.createElement('span');
+                title.className = 'block font-semibold text-slate-800';
+                title.textContent = record.title;
+                button.appendChild(title);
+
+                const description = document.createElement('span');
+                description.className = 'mt-1 block text-xs font-semibold uppercase tracking-wide text-indigo-600';
+                description.textContent = record.type;
+                button.appendChild(description);
+
+                button.addEventListener('click', () => {
+                    switchTab(record.tabId);
+                    if (record.link) {
+                        const resourceButton = Array.from(document.querySelectorAll(`#tab-${record.tabId} button[data-link]`))
+                            .find(candidate => candidate.dataset.link === record.link);
+                        if (resourceButton) {
+                            resourceButton.click();
+                            return;
+                        }
+                        if (/\.pdf(?:\?|$)/i.test(record.link)) {
+                            openBookPdf(record.link, record.title);
+                            return;
+                        }
+                    }
+                    document.getElementById(`tab-${record.tabId}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+                resultsContainer.appendChild(button);
+            });
+
+            if (matches.length > 20) {
+                status.textContent += ' Showing the first 20 results.';
+            }
         }
 
         function toggleMobileMenu() {
